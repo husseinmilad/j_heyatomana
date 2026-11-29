@@ -152,6 +152,30 @@ export default function App() {
     observer.observe(root, { subtree: true, childList: true, characterData: true });
     return () => observer.disconnect();
   }, []);
+  // Localize rendered numerals everywhere while leaving editable form controls untouched.
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (!root) return;
+    const convertText = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.parentElement?.closest('input, textarea, select, script, style, [contenteditable="true"]')) return;
+        const value = node.nodeValue ?? '';
+        const localized = toPersianDigits(value);
+        if (localized !== value) node.nodeValue = localized;
+        return;
+      }
+      node.childNodes.forEach(convertText);
+    };
+    convertText(root);
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach(convertText);
+        if (record.type === 'characterData') convertText(record.target);
+      });
+    });
+    observer.observe(root, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, []);
   const initial = useMemo(() => loadInitialState(), []);
   const [db, setDb] = useState<AppDatabaseState>(initial.db);
   const [isSharedMode, setIsSharedMode] = useState<boolean>(
