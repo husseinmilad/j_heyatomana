@@ -102,9 +102,15 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   const otherReps = isAdHocGroup ? [] : representatives.filter((r) => !r.committeeIds.includes(committeeId));
   const visiblePool = showAllReps || isAdHocGroup ? [...primaryReps, ...otherReps] : primaryReps;
   const normalizedRepSearch = toEnglishDigits(representativeSearch.trim()).toLowerCase();
+  const comparePersianNames = (a: Representative, b: Representative) => {
+    const normalizeName = (value: string) => value.normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\s]+/g, ' ').trim();
+    return normalizeName(a.fullName).localeCompare(normalizeName(b.fullName), 'fa', { sensitivity: 'base', ignorePunctuation: true });
+  };
   const visibleReps = visiblePool
     .filter((r) => toEnglishDigits(`${r.fullName} ${r.roleTitle}`).toLowerCase().includes(normalizedRepSearch))
-    .sort((a, b) => a.fullName.trim().localeCompare(b.fullName.trim(), 'fa', { sensitivity: 'base' }));
+    .slice()
+    .sort(comparePersianNames);
+  const alphabeticallyOrderedPrimaryReps = primaryReps.slice().sort(comparePersianNames);
 
   const isRepSelected = (repId: string) =>
     attendees.some((a) => a.representativeId === repId);
@@ -122,7 +128,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
 
   const handleSelectAllCommitteeReps = () => {
     const existingIds = new Set(attendees.map((a) => a.representativeId));
-    const additions = primaryReps
+    const additions = alphabeticallyOrderedPrimaryReps
       .filter((r) => !existingIds.has(r.id))
       .map((r) => ({ representativeId: r.id }));
     setAttendees((prev) => [...prev, ...additions]);
