@@ -205,7 +205,24 @@ export default function App() {
 
   const buildStats = (sessions: MeetingSession[], filtersForScope: FilterState) => {
     const active = hasFilters(filtersForScope);
-    const repStats = computeRepresentativeStats(sessions, db.representatives, db.trustees).filter((stat) => !active || stat.sessionCount > 0);
+    const trusteeOrder = new Map(db.trustees.map((trustee, index) => [trustee.id, index]));
+    const representativeOrder = new Map(db.representatives.map((representative, index) => [representative.id, index]));
+    const repStats = computeRepresentativeStats(sessions, db.representatives, db.trustees)
+      .filter((stat) => !active || stat.sessionCount > 0)
+      .sort((a, b) => {
+        const trusteeIds = (rep: Representative) => [
+          rep.trusteeId,
+          ...Object.values(rep.committeeTrusteeOverrides ?? {}),
+        ].filter((id): id is string => Boolean(id));
+        const orderFor = (rep: Representative) => Math.min(
+          ...trusteeIds(rep).map((id) => trusteeOrder.get(id) ?? Number.MAX_SAFE_INTEGER),
+          Number.MAX_SAFE_INTEGER
+        );
+        const trusteeDiff = orderFor(a.representative) - orderFor(b.representative);
+        if (trusteeDiff !== 0) return trusteeDiff;
+        return (representativeOrder.get(a.representative.id) ?? Number.MAX_SAFE_INTEGER)
+          - (representativeOrder.get(b.representative.id) ?? Number.MAX_SAFE_INTEGER);
+      });
     const trusteeStats = computeTrusteeStats(sessions, db.trustees, db.representatives)
       .filter((stat) => !active || stat.sessionCount > 0)
       .map((stat) => active ? {
