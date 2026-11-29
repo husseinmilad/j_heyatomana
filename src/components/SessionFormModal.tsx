@@ -102,7 +102,9 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   const otherReps = isAdHocGroup ? [] : representatives.filter((r) => !r.committeeIds.includes(committeeId));
   const visiblePool = showAllReps || isAdHocGroup ? [...primaryReps, ...otherReps] : primaryReps;
   const normalizedRepSearch = toEnglishDigits(representativeSearch.trim()).toLowerCase();
-  const visibleReps = visiblePool.filter((r) => toEnglishDigits(`${r.fullName} ${r.roleTitle}`).toLowerCase().includes(normalizedRepSearch));
+  const visibleReps = visiblePool
+    .filter((r) => toEnglishDigits(`${r.fullName} ${r.roleTitle}`).toLowerCase().includes(normalizedRepSearch))
+    .sort((a, b) => a.fullName.trim().localeCompare(b.fullName.trim(), 'fa', { sensitivity: 'base' }));
 
   const isRepSelected = (repId: string) =>
     attendees.some((a) => a.representativeId === repId);
