@@ -128,6 +128,30 @@ function loadInitialState(): {
 }
 
 export default function App() {
+  // Localize rendered numerals everywhere while leaving editable form controls untouched.
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (!root) return;
+    const convertText = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.parentElement?.closest('input, textarea, select, script, style, [contenteditable="true"]')) return;
+        const value = node.nodeValue ?? '';
+        const localized = toPersianDigits(value);
+        if (localized !== value) node.nodeValue = localized;
+        return;
+      }
+      node.childNodes.forEach(convertText);
+    };
+    convertText(root);
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach(convertText);
+        if (record.type === 'characterData') convertText(record.target);
+      });
+    });
+    observer.observe(root, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, []);
   const initial = useMemo(() => loadInitialState(), []);
   const [db, setDb] = useState<AppDatabaseState>(initial.db);
   const [isSharedMode, setIsSharedMode] = useState<boolean>(
@@ -230,7 +254,8 @@ export default function App() {
         representatives: stat.representatives.filter((rep) => sessions.some((session) =>
           session.attendees.some((attendee) => attendee.representativeId === rep.id && getEffectiveTrusteeId(rep, session.committeeId) === stat.trustee.id)
         )),
-      } : stat);
+      } : stat)
+      .sort((a, b) => (trusteeOrder.get(a.trustee.id) ?? Number.MAX_SAFE_INTEGER) - (trusteeOrder.get(b.trustee.id) ?? Number.MAX_SAFE_INTEGER));
     const committeeStats = computeCommitteeStats(sessions, db.committees ?? COMMITTEES).filter((stat) => !active || stat.sessionCount > 0);
     return { repStats, trusteeStats, committeeStats };
   };
