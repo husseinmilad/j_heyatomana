@@ -28,7 +28,10 @@ export const JALALI_WEEKDAYS_SHORT = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'] 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
 export function toPersianDigits(input: string | number): string {
-  return String(input).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+  return String(input).replace(/[0-9٠-٩]/g, (digit) => {
+    const value = digit >= '٠' && digit <= '٩' ? digit.charCodeAt(0) - 1632 : Number(digit);
+    return PERSIAN_DIGITS[value];
+  });
 }
 
 export function toEnglishDigits(input: string): string {
