@@ -63,8 +63,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-[11px] text-slate-500">جلسات در بازهٔ فیلترشده</div><div className="mt-1 text-xl font-bold text-slate-900 tabular-nums">{toPersianDigits(sessions.length)}</div></div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-[11px] text-slate-500">مجموع زمان برگزاری</div><div className="mt-1 text-xl font-bold text-slate-900 tabular-nums">{formatMinutesToClock(sessions.reduce((sum, item) => sum + item.durationMinutes, 0))} <span className="text-xs font-normal">ساعت</span></div></div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-[11px] text-slate-500">نفر ـ ساعت حضور</div><div className="mt-1 text-xl font-bold text-teal-800 tabular-nums">{formatMinutesToClock(repStats.reduce((sum, item) => sum + item.totalMinutes, 0))} <span className="text-xs font-normal">ساعت</span></div></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-[11px] text-slate-500">مجموع زمان برگزاری</div><div className="mt-1 text-xl font-bold text-slate-900 tabular-nums">{toPersianDigits(formatMinutesToClock(sessions.reduce((sum, item) => sum + item.durationMinutes, 0)))} <span className="text-xs font-normal">ساعت</span></div></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-[11px] text-slate-500">نفر ـ ساعت حضور</div><div className="mt-1 text-xl font-bold text-teal-800 tabular-nums">{toPersianDigits(formatMinutesToClock(repStats.reduce((sum, item) => sum + item.totalMinutes, 0)))} <span className="text-xs font-normal">ساعت</span></div></div>
         <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-[11px] text-slate-500">افراد دارای حضور ثبت‌شده</div><div className="mt-1 text-xl font-bold text-slate-900 tabular-nums">{toPersianDigits(repStats.filter(item => item.sessionCount > 0).length)}</div></div>
       </div>
 
@@ -195,7 +195,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     <td className="py-3.5 px-4 text-left tabular-nums">{toPersianDigits(st.attendanceDays)} روز</td>
                     <td className="py-3.5 px-4 text-left tabular-nums">
                       <span className="font-bold text-teal-800 block">
-                        {formatMinutesToClock(st.totalMinutes)} ساعت
+                        {toPersianDigits(formatMinutesToClock(st.totalMinutes))} ساعت
                       </span>
                       <span className="text-[11px] text-slate-500">
                         {formatMinutesToPersian(st.totalMinutes)}
@@ -212,7 +212,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                           {b.sessions > 0 ? (
                             <>
                               <span className="font-medium text-slate-900 block">
-                                {formatMinutesToClock(b.minutes)}
+                                {toPersianDigits(formatMinutesToClock(b.minutes))}
                               </span>
                               <span className="text-[11px] text-slate-400">
                                 {toPersianDigits(b.sessions)} جلسه
@@ -370,14 +370,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     </td>
                     <td className="py-3.5 px-4 text-left tabular-nums">
                       <span className="font-semibold text-slate-900 block">
-                        {formatMinutesToClock(st.totalSessionMinutes)} ساعت
+                        {toPersianDigits(formatMinutesToClock(st.totalSessionMinutes))} ساعت
                       </span>
                       <span className="text-[11px] text-slate-500">
                         {formatMinutesToPersian(st.totalSessionMinutes)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-left tabular-nums font-bold text-teal-800">
-                      {formatMinutesToClock(st.totalPersonMinutes)} نفرساعت
+                      {toPersianDigits(formatMinutesToClock(st.totalPersonMinutes))} نفرساعت
                     </td>
                     <td className="py-3.5 px-4 text-left tabular-nums text-slate-700">
                       {toPersianDigits(
