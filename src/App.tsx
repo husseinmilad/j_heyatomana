@@ -786,8 +786,9 @@ export default function App() {
             />
           )}
         </main>
-        <footer className="no-print border-t border-slate-200 bg-white px-4 py-3 text-center text-[11px] text-slate-500">
-          این سامانه توسط سیدحسین موسوی انتشار یافته است.
+        <footer className="no-print border-t border-slate-200 bg-white px-4 py-2 text-center text-[10px] leading-5 text-slate-400">
+          <div>ساخته شده توسط سیدحسین موسوی</div>
+          <div>برای دبیرخانه هیئت امنای سازمان تأمین اجتماعی و صندوق های تابعه</div>
         </footer>
       </div>
 
