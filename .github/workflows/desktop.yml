@@ -5,10 +5,12 @@ on:
     branches:
       - desktop/windows-json-storage
       - feature/report-print-committee-management
+      - feature/windows-meeting-reports-sharing-fixes
   pull_request:
     branches:
       - main
       - desktop/windows-json-storage
+      - feature/windows-meeting-reports-sharing-fixes
   workflow_dispatch:
 
 permissions:
